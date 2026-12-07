@@ -14,6 +14,7 @@ Unofficial light fork of macshot v4.4.0 (GPL-3.0), maintained by therealstein, m
 ### Changed
 - Rebranded as macshotX (`com.dolowork.macshotx`) with a red/black logo, menu bar icon, README assets and default toolbar accent
 - Liquid-glass red X aperture app icon and matching README banner
+- Neutral template menu bar icon (X aperture) that adapts to light/dark menu bars
 - Entitlements reduced to app sandbox, user-selected files and app-scope bookmarks
 - No camera, microphone or network entitlement
 - Default area-capture shortcut is `Ctrl+Shift+X`; the default screenshot filename is the UTC timestamp only (`2026-12-07T11-53-00Z.png`)

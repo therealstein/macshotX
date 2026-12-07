@@ -82,6 +82,7 @@ class HotkeyManager {
 
         var defaultModifiers: UInt32 {
             switch self {
+            case .captureArea: return UInt32(controlKey | shiftKey)
             case .scrollCapture, .openFromClipboard, .captureLastArea, .clearHistory: return 0
             default: return UInt32(cmdKey | shiftKey)
             }

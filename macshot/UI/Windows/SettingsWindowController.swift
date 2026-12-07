@@ -209,16 +209,16 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         sep.translatesAutoresizingMaskIntoConstraints = false
 
         // Footer labels
-        let madeBy = NSTextField(labelWithString: "\(L("Made by")) sw33tLie")
+        let madeBy = NSTextField(labelWithString: "\(L("Made by")) therealstein")
         madeBy.font = NSFont.systemFont(ofSize: 11)
         madeBy.textColor = .secondaryLabelColor
         madeBy.translatesAutoresizingMaskIntoConstraints = false
 
-        let linkBtn = NSButton(title: "github.com/sw33tLie/macshot", target: self, action: #selector(openGitHub))
+        let linkBtn = NSButton(title: "github.com/therealstein/macshotX", target: self, action: #selector(openGitHub))
         linkBtn.bezelStyle = .inline
         linkBtn.isBordered = false
         linkBtn.font = NSFont.systemFont(ofSize: 11)
-        linkBtn.attributedTitle = NSAttributedString(string: "github.com/sw33tLie/macshot", attributes: [
+        linkBtn.attributedTitle = NSAttributedString(string: "github.com/therealstein/macshotX", attributes: [
             .font: NSFont.systemFont(ofSize: 11),
             .foregroundColor: NSColor.linkColor,
             .underlineStyle: NSUnderlineStyle.single.rawValue,
@@ -1978,7 +1978,14 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         desc.textColor = .labelColor
         desc.alignment = .center
         stack.addArrangedSubview(desc)
-        stack.setCustomSpacing(20, after: desc)
+        stack.setCustomSpacing(8, after: desc)
+
+        let credit = NSTextField(labelWithString: L("Based on macshot by sw33tLie. GPL-3.0."))
+        credit.font = NSFont.systemFont(ofSize: 10)
+        credit.textColor = .tertiaryLabelColor
+        credit.alignment = .center
+        stack.addArrangedSubview(credit)
+        stack.setCustomSpacing(20, after: credit)
 
         #if OFFLINE
         let offlineNote = NSTextField(wrappingLabelWithString: L("Light build: video, uploads, cloud storage and update checks are removed. Everything stays on this Mac."))
@@ -2647,7 +2654,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         LanguageManager.shared.currentLanguage = languages[idx].code
     }
     @objc private func openGitHub() {
-        if let url = URL(string: "https://github.com/sw33tLie/macshot") { NSWorkspace.shared.open(url) }
+        if let url = URL(string: "https://github.com/therealstein/macshotX") { NSWorkspace.shared.open(url) }
     }
     @objc private func imageFormatChanged(_ sender: NSPopUpButton) {
         guard let raw = sender.selectedItem?.representedObject as? String,
@@ -3121,6 +3128,7 @@ extension SettingsWindowController {
             ("{date}",      "2026-04-17"),
             ("{time}",      "14-22-05"),
             ("{timestamp}", "2026-04-17_14-22-05"),
+            ("{utc}", "2026-04-17T14-22-05Z"),
             ("{unix}",      "1745592125"),
             ("{window}",    L("Captured window title (screenshots only, blank otherwise)")),
             ("{index}",     L("Counter for multi-screen captures")),

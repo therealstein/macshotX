@@ -10,7 +10,7 @@
 
 # macshotX
 
-**Unofficial light fork of [macshot](https://github.com/sw33tLie/macshot)**, based on v4.4.0 and licensed under GPL-3.0. Not affiliated with or endorsed by the upstream author.
+**Unofficial light fork of [macshot](https://github.com/sw33tLie/macshot)**, maintained by [therealstein](https://github.com/therealstein), based on v4.4.0 and licensed under GPL-3.0. Original macshot by sw33tLie. Not affiliated with or endorsed by the upstream author.
 
 macshotX keeps the part that matters — the best screenshots — and removes everything else. No video recording, no GIF/webcam/microphone, no uploads or cloud, no Google Translate, no auto-updater. Everything runs on-device.
 
@@ -20,9 +20,9 @@ macshotX keeps the part that matters — the best screenshots — and removes ev
 
 ## Features
 
-- **Capture** — region, window and full-screen capture, multi-monitor, capture delay, quick capture
+- **Capture** — region, window and full-screen capture; the area-capture hotkey defaults to `Ctrl+Shift+X`; multi-monitor, capture delay, quick capture
 - **Annotate** — arrows, shapes, text, pencil, marker, highlight, pixelate/blur, numbering, stamps, measure, loupe
-- **Copy and save** — the clipboard receives PNG + TIFF image data only (no file URL), so it pastes as an image everywhere; save to a folder or ask each time
+- **Copy and save** — the clipboard receives PNG + TIFF image data only (no file URL), so it pastes as an image everywhere; saved files are named with the UTC timestamp by default (e.g. `2026-12-07T11-53-00Z.png`)
 - **On-device extras** — OCR, Apple translation, scroll capture, Vision-based redaction, history and thumbnails, beautify
 - **Native and light** — menu bar app, Swift/AppKit, English and German UI, no network entitlement
 
@@ -55,4 +55,4 @@ The app is produced at `build/Build/Products/Release/macshotX.app`. Sign it with
 
 ## License
 
-GPL-3.0. The original work is © sw33tLie and contributors. macshotX modifications are released under the same license. See [LICENSE](LICENSE).
+GPL-3.0. The original work is © sw33tLie and contributors; macshotX changes are © therealstein and released under the same license. See [LICENSE](LICENSE).

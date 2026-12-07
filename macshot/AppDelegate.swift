@@ -522,7 +522,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// from the old bool then clears the legacy key.
     private func migrateFilenameTemplateIfNeeded() {
         let d = UserDefaults.standard
-        guard d.object(forKey: FilenameFormatter.userDefaultsKey) == nil else { return }
+        if let stored = d.string(forKey: FilenameFormatter.userDefaultsKey) {
+            let legacyDefaults = [
+                "Screenshot {date} at {time}",
+                "Screenshot {date} at {time} — {window}",
+            ]
+            if legacyDefaults.contains(stored) {
+                d.set(FilenameFormatter.defaultTemplate, forKey: FilenameFormatter.userDefaultsKey)
+            }
+            return
+        }
         let hadWindowTitle = d.bool(forKey: "useWindowTitleInFilename")
         let template = hadWindowTitle
             ? "Screenshot {date} at {time} — {window}"

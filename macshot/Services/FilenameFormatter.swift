@@ -1,7 +1,7 @@
 import Foundation
 
 enum FilenameFormatter {
-    static let defaultTemplate = "Screenshot {date} at {time}"
+    static let defaultTemplate = "{utc}"
     static let userDefaultsKey = "filenameTemplate"
 
     static let defaultRecordingTemplate = "Recording {date} at {time}"
@@ -19,6 +19,7 @@ enum FilenameFormatter {
     ///   {date}       yyyy-MM-dd
     ///   {time}       HH-mm-ss
     ///   {timestamp}  {date}_{time}
+    ///   {utc}        UTC timestamp, yyyy-MM-dd'T'HH-mm-ss'Z'
     ///   {unix}       epoch seconds
     ///   {window}     sanitized window title, or "" when nil/empty
     ///   {index}      1, 2, …; "" when nil
@@ -104,6 +105,7 @@ enum FilenameFormatter {
             "{date}": dateStr,
             "{time}": timeStr,
             "{timestamp}": "\(dateStr)_\(timeStr)",
+            "{utc}": utcTimestamp(date),
             "{unix}": String(Int(date.timeIntervalSince1970)),
             "{window}": window,
             "{app}": app,
@@ -158,5 +160,13 @@ enum FilenameFormatter {
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = format
         return f
+    }
+
+    private static func utcTimestamp(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(secondsFromGMT: 0)
+        f.dateFormat = "yyyy-MM-dd'T'HH-mm-ss'Z'"
+        return f.string(from: date)
     }
 }

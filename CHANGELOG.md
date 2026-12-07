@@ -2,7 +2,7 @@
 
 ## [macshotX 1.0] - 2026-12-07
 
-Unofficial light fork of macshot v4.4.0 (GPL-3.0), modified on 2026-12-07.
+Unofficial light fork of macshot v4.4.0 (GPL-3.0), maintained by therealstein, modified on 2026-12-07.
 
 ### Removed
 - Screen recording, video editor, GIF export, webcam overlay, microphone and audio capture
@@ -15,6 +15,7 @@ Unofficial light fork of macshot v4.4.0 (GPL-3.0), modified on 2026-12-07.
 - Rebranded as macshotX (`com.dolowork.macshotx`) with a red/black logo, app icon, menu bar icon, README assets and default toolbar accent
 - Entitlements reduced to app sandbox, user-selected files and app-scope bookmarks
 - No camera, microphone or network entitlement
+- Default area-capture shortcut is `Ctrl+Shift+X`; the default screenshot filename is the UTC timestamp only (`2026-12-07T11-53-00Z.png`)
 
 ### Kept
 - Screenshots, annotation, clipboard copy (PNG + TIFF data only), save

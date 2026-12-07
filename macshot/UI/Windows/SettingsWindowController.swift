@@ -30,7 +30,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
             TabDef(id: "capture",   label: "Capture",   symbolName: "camera.viewfinder",         legacyImageName: NSImage.preferencesGeneralName),
             TabDef(id: "shortcuts", label: "Shortcuts", symbolName: "keyboard",                  legacyImageName: NSImage.preferencesGeneralName),
             TabDef(id: "tools",     label: "Tools",     symbolName: "paintbrush",                legacyImageName: NSImage.preferencesGeneralName),
-            TabDef(id: "recording", label: "Recording", symbolName: "record.circle",             legacyImageName: NSImage.preferencesGeneralName),
         ]
         #if !OFFLINE
         tabs.append(TabDef(id: "uploads", label: "Uploads", symbolName: "icloud.and.arrow.up", legacyImageName: NSImage.preferencesGeneralName))
@@ -93,10 +92,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
     private var disableSelectionShadowCheckbox: NSButton!
     private var filenameTemplateField: NSTextField!
     private var filenameTemplatePreview: NSTextField!
-    private var recordingFilenameTemplateField: NSTextField!
-    private var recordingFilenameTemplatePreview: NSTextField!
-    private var autoUpdateCheckbox: NSButton!
-    private var betaUpdateCheckbox: NSButton!
     private var accentColorWell: NSColorWell!
     private var iconColorWell: NSColorWell!
     private var bgColorWell: NSColorWell!
@@ -134,16 +129,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
     private var s3TestBtn: NSButton!
     private var s3StatusLabel: NSTextField!
     #endif
-    // Recording tab controls
-    private var recordingFPSPopup: NSPopUpButton!
-    private var recordingOnStopPopup: NSPopUpButton!
-    private var recSavePathField: NSTextField!
-    // Webcam controls
-    private var webcamPositionPopup: NSPopUpButton!
-    private var webcamSizeSlider: NSSlider!
-    private var webcamSizeLabel: NSTextField!
-    private var webcamShapePopup: NSPopUpButton!
-    private var webcamSnapCheckbox: NSButton!
     // Scroll capture controls
     private var scrollAutoScrollCheckbox: NSButton!
     private var scrollSpeedPopup: NSPopUpButton!
@@ -208,7 +193,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         tabContentViews["capture"]   = makeCaptureTabView()
         tabContentViews["shortcuts"] = makeShortcutsTabView()
         tabContentViews["tools"]     = makeToolsTabView()
-        tabContentViews["recording"] = makeRecordingTabView()
         #if !OFFLINE
         tabContentViews["uploads"] = makeUploadsTabView()
         #endif
@@ -444,7 +428,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         stack.addArrangedSubview(indented(hideMenuBarIconCheckbox))
         stack.setCustomSpacing(4, after: stack.arrangedSubviews.last!)
 
-        let hideNote = NSTextField(wrappingLabelWithString: L("Hotkeys still work. To show the icon again, re-launch macshot."))
+        let hideNote = NSTextField(wrappingLabelWithString: L("Hotkeys still work. To show the icon again, re-launch macshotX."))
         hideNote.font = NSFont.systemFont(ofSize: 10)
         hideNote.textColor = .secondaryLabelColor
         stack.addArrangedSubview(indented(hideNote))
@@ -489,7 +473,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         stack.addArrangedSubview(indented(iconNote))
         stack.setCustomSpacing(6, after: stack.arrangedSubviews.last!)
 
-        let urlSchemeCheckbox = NSButton(checkboxWithTitle: L("Enable macshot:// URL scheme"), target: self, action: #selector(urlSchemeChanged(_:)))
+        let urlSchemeCheckbox = NSButton(checkboxWithTitle: L("Enable macshotX:// URL scheme"), target: self, action: #selector(urlSchemeChanged(_:)))
         urlSchemeCheckbox.state = (UserDefaults.standard.object(forKey: "urlSchemeEnabled") as? Bool ?? true) ? .on : .off
 
         let urlSchemeInfoIcon = HoverPopoverIconView(
@@ -510,14 +494,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         urlSchemeRow.alignment = .centerY
         stack.addArrangedSubview(indented(urlSchemeRow))
         stack.setCustomSpacing(6, after: stack.arrangedSubviews.last!)
-
-        autoUpdateCheckbox = NSButton(checkboxWithTitle: L("Check for updates automatically"), target: self, action: #selector(autoUpdateChanged(_:)))
-        stack.addArrangedSubview(indented(autoUpdateCheckbox))
-        stack.setCustomSpacing(4, after: stack.arrangedSubviews.last!)
-
-        betaUpdateCheckbox = NSButton(checkboxWithTitle: L("Check for beta updates"), target: self, action: #selector(betaUpdateChanged(_:)))
-        stack.addArrangedSubview(indented(betaUpdateCheckbox))
-        stack.setCustomSpacing(20, after: stack.arrangedSubviews.last!)
 
         // ── Appearance ───────────────────────────────────────
         stack.addArrangedSubview(sectionHeader(L("Appearance")))
@@ -581,7 +557,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         stack.addArrangedSubview(indented(backupButtonsRow))
         stack.setCustomSpacing(6, after: stack.arrangedSubviews.last!)
 
-        let backupNote = NSTextField(wrappingLabelWithString: L("Export your preferences to a file to move them to another Mac or a clean install. Upload credentials, your save folder, and screenshot history are not included. Settings are stored inside macshot's app container."))
+        let backupNote = NSTextField(wrappingLabelWithString: L("Export your preferences to a file to move them to another Mac or a clean install. Upload credentials, your save folder, and screenshot history are not included. Settings are stored inside macshotX's app container."))
         backupNote.font = NSFont.systemFont(ofSize: 10)
         backupNote.textColor = .secondaryLabelColor
         stack.addArrangedSubview(indented(backupNote))
@@ -591,6 +567,48 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         revealSettingsBtn.bezelStyle = .inline
         revealSettingsBtn.controlSize = .small
         stack.addArrangedSubview(indented(revealSettingsBtn))
+
+        // ── Scroll Capture ────────────────────────────────────
+        stack.addArrangedSubview(sectionHeader(L("Scroll Capture")))
+        stack.setCustomSpacing(10, after: stack.arrangedSubviews.last!)
+
+        scrollAutoScrollCheckbox = NSButton(checkboxWithTitle: L("Auto-scroll (sends synthetic scroll events)"),
+                                            target: self, action: #selector(scrollAutoScrollChanged(_:)))
+        stack.addArrangedSubview(scrollAutoScrollCheckbox)
+        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
+
+        scrollSpeedPopup = NSPopUpButton()
+        scrollSpeedPopup.addItems(withTitles: [L("Slow"), L("Medium"), L("Fast"), L("Very fast")])
+        scrollSpeedPopup.target = self
+        scrollSpeedPopup.action = #selector(scrollSpeedChanged(_:))
+        stack.addArrangedSubview(labeledRow(L("Scroll speed:"), controls: [scrollSpeedPopup]))
+        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
+
+        scrollMaxHeightField = NSTextField()
+        scrollMaxHeightField.isEditable = false
+        scrollMaxHeightField.isSelectable = false
+        scrollMaxHeightField.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
+        scrollMaxHeightField.translatesAutoresizingMaskIntoConstraints = false
+        scrollMaxHeightField.widthAnchor.constraint(equalToConstant: 60).isActive = true
+
+        scrollMaxHeightStepper = NSStepper()
+        scrollMaxHeightStepper.minValue = 0
+        scrollMaxHeightStepper.maxValue = 100000
+        scrollMaxHeightStepper.increment = 5000
+        scrollMaxHeightStepper.valueWraps = false
+        scrollMaxHeightStepper.target = self
+        scrollMaxHeightStepper.action = #selector(scrollMaxHeightChanged(_:))
+
+        let maxHeightNote = NSTextField(labelWithString: L("px (0 = unlimited)"))
+        maxHeightNote.font = .systemFont(ofSize: 11)
+        maxHeightNote.textColor = .secondaryLabelColor
+        stack.addArrangedSubview(labeledRow(L("Max height:"), controls: [scrollMaxHeightField, scrollMaxHeightStepper, maxHeightNote]))
+        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
+
+        scrollFrozenDetectionCheckbox = NSButton(checkboxWithTitle: L("Detect fixed/sticky headers"),
+                                                 target: self, action: #selector(scrollFrozenDetectionChanged(_:)))
+        stack.addArrangedSubview(scrollFrozenDetectionCheckbox)
+        stack.setCustomSpacing(20, after: stack.arrangedSubviews.last!)
 
         finalizeSettingsStack(scroll: scroll, stack: stack)
         return scroll
@@ -684,7 +702,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
 
         let alert = NSAlert()
         alert.messageText = L("Settings imported")
-        alert.informativeText = String(format: L("%d settings were applied. Relaunch macshot to apply all changes."), result.appliedCount)
+        alert.informativeText = String(format: L("%d settings were applied. Relaunch macshotX to apply all changes."), result.appliedCount)
         alert.addButton(withTitle: L("Relaunch Now"))
         alert.addButton(withTitle: L("Later"))
         guard let window = window else { return }
@@ -701,7 +719,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         tabContentViews["capture"] = makeCaptureTabView()
         tabContentViews["shortcuts"] = makeShortcutsTabView()
         tabContentViews["tools"] = makeToolsTabView()
-        tabContentViews["recording"] = makeRecordingTabView()
         #if !OFFLINE
         tabContentViews["uploads"] = makeUploadsTabView()
         #endif
@@ -712,7 +729,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
     @objc private func revealSettingsFileClicked(_ sender: NSButton) {
         let prefsDir = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first!
             .appendingPathComponent("Preferences", isDirectory: true)
-        let bundleID = Bundle.main.bundleIdentifier ?? "com.sw33tlie.macshot.macshot"
+        let bundleID = Bundle.main.bundleIdentifier ?? "com.dolowork.macshotx"
         let plist = prefsDir.appendingPathComponent("\(bundleID).plist")
         if FileManager.default.fileExists(atPath: plist.path) {
             NSWorkspace.shared.activateFileViewerSelecting([plist])
@@ -1051,42 +1068,11 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         stack.addArrangedSubview(indented(orderNote))
         stack.setCustomSpacing(20, after: stack.arrangedSubviews.last!)
 
-        // ── Translation ──────────────────────────────────────
-        if TranslationService.appleTranslationAvailable {
-            stack.addArrangedSubview(sectionHeader(L("Translation")))
-            stack.setCustomSpacing(10, after: stack.arrangedSubviews.last!)
-
-            let translationProviderPopup = NSPopUpButton()
-            translationProviderPopup.addItems(withTitles: [
-                L("Apple (on-device)"),
-                L("Google Translate"),
-            ])
-            translationProviderPopup.selectItem(at: TranslationService.provider == .apple ? 0 : 1)
-            translationProviderPopup.target = self
-            translationProviderPopup.action = #selector(translationProviderChanged(_:))
-            stack.addArrangedSubview(labeledRow(L("Engine:"), controls: [translationProviderPopup]))
-            stack.setCustomSpacing(4, after: stack.arrangedSubviews.last!)
-
-            let providerNote = NSTextField(wrappingLabelWithString: L("Apple translation is faster and works offline. Google Translate supports more languages."))
-            providerNote.font = NSFont.systemFont(ofSize: 10)
-            providerNote.textColor = .secondaryLabelColor
-            stack.addArrangedSubview(indented(providerNote))
-            stack.setCustomSpacing(4, after: stack.arrangedSubviews.last!)
-
-            let downloadLink = NSButton(title: L("Download language packs in System Settings…"), target: self, action: #selector(openTranslationSettings))
-            downloadLink.bezelStyle = .inline
-            downloadLink.isBordered = false
-            downloadLink.contentTintColor = .linkColor
-            downloadLink.font = NSFont.systemFont(ofSize: 10)
-            stack.addArrangedSubview(indented(downloadLink))
-            stack.setCustomSpacing(20, after: stack.arrangedSubviews.last!)
-        }
-
         // ── Menu Bar Order ──────────────────────────────────
         stack.addArrangedSubview(sectionHeader(L("Menu Bar Order")))
         stack.setCustomSpacing(10, after: stack.arrangedSubviews.last!)
 
-        let menuOrderNote = NSTextField(wrappingLabelWithString: L("Choose the order of capture actions in the macshot menu bar menu."))
+        let menuOrderNote = NSTextField(wrappingLabelWithString: L("Choose the order of capture actions in the macshotX menu bar menu."))
         menuOrderNote.font = NSFont.systemFont(ofSize: 10)
         menuOrderNote.textColor = .secondaryLabelColor
         stack.addArrangedSubview(indented(menuOrderNote))
@@ -1721,214 +1707,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         return scroll
     }
 
-    // MARK: - Recording Tab
-
-    private func makeRecordingTabView() -> NSView {
-        let scroll = NSScrollView()
-        scroll.hasVerticalScroller = true
-        scroll.autohidesScrollers = true
-        scroll.borderType = .noBorder
-        scroll.drawsBackground = false
-        scroll.autoresizingMask = [.width, .height]
-
-        let stack = NSStackView()
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 0
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        stack.edgeInsets = NSEdgeInsets(top: 0, left: 20, bottom: 16, right: 20)
-
-        // ── Output ────────────────────────────────────────────
-        stack.addArrangedSubview(sectionHeader(L("Output")))
-        stack.setCustomSpacing(10, after: stack.arrangedSubviews.last!)
-
-        recordingFPSPopup = NSPopUpButton()
-        recordingFPSPopup.addItems(withTitles: [L("15 fps"), L("24 fps"), L("30 fps"), L("60 fps"), L("120 fps")])
-        recordingFPSPopup.target = self
-        recordingFPSPopup.action = #selector(recordingFPSChanged(_:))
-        stack.addArrangedSubview(labeledRow(L("Frame rate:"), controls: [recordingFPSPopup]))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
-
-        recSavePathField = NSTextField()
-        recSavePathField.isEditable = false
-        recSavePathField.isSelectable = false
-        recSavePathField.lineBreakMode = .byTruncatingMiddle
-
-        let recBrowseBtn = NSButton(title: L("Browse…"), target: self, action: #selector(browseRecSavePath(_:)))
-        recBrowseBtn.bezelStyle = .rounded
-        let recClearBtn = NSButton(title: L("Clear"), target: self, action: #selector(clearRecSavePath(_:)))
-        recClearBtn.bezelStyle = .rounded
-
-        stack.addArrangedSubview(labeledRow(L("Save folder:"), controls: [recSavePathField, recBrowseBtn, recClearBtn]))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
-
-        // Recording filename template
-        recordingFilenameTemplateField = NSTextField()
-        recordingFilenameTemplateField.placeholderString = FilenameFormatter.defaultRecordingTemplate
-        recordingFilenameTemplateField.font = NSFont.monospacedSystemFont(ofSize: 11, weight: .regular)
-        recordingFilenameTemplateField.stringValue = UserDefaults.standard.string(forKey: FilenameFormatter.recordingUserDefaultsKey) ?? FilenameFormatter.defaultRecordingTemplate
-        recordingFilenameTemplateField.target = self
-        recordingFilenameTemplateField.action = #selector(recordingFilenameTemplateCommitted(_:))
-        recordingFilenameTemplateField.delegate = self
-        recordingFilenameTemplateField.widthAnchor.constraint(greaterThanOrEqualToConstant: 260).isActive = true
-
-        recordingFilenameTemplatePreview = NSTextField(labelWithString: "")
-        recordingFilenameTemplatePreview.font = NSFont.systemFont(ofSize: 10)
-        recordingFilenameTemplatePreview.textColor = .secondaryLabelColor
-        recordingFilenameTemplatePreview.lineBreakMode = .byTruncatingMiddle
-
-        let recFilenameResetBtn = NSButton(title: L("Reset"), target: self, action: #selector(recordingFilenameTemplateReset(_:)))
-        recFilenameResetBtn.bezelStyle = .rounded
-
-        let recFilenameInfoIcon = HoverPopoverIconView(
-            image: NSImage(systemSymbolName: "info.circle", accessibilityDescription: L("Filename tokens")),
-            tintColor: .secondaryLabelColor,
-            toolTip: L("Show available filename tokens")
-        )
-        recFilenameInfoIcon.onHover = { [weak self] sourceView, shown in
-            if shown { self?.showFilenameTemplateInfoPopover(near: sourceView) }
-        }
-
-        stack.addArrangedSubview(labeledRow(L("Filename:"), controls: [recordingFilenameTemplateField, recFilenameInfoIcon, recFilenameResetBtn]))
-        stack.setCustomSpacing(2, after: stack.arrangedSubviews.last!)
-        stack.addArrangedSubview(indented(recordingFilenameTemplatePreview))
-        stack.setCustomSpacing(20, after: stack.arrangedSubviews.last!)
-        updateRecordingFilenamePreview()
-
-        // ── Behavior ──────────────────────────────────────────
-        stack.addArrangedSubview(sectionHeader(L("Behavior")))
-        stack.setCustomSpacing(10, after: stack.arrangedSubviews.last!)
-
-        recordingOnStopPopup = NSPopUpButton()
-        recordingOnStopPopup.addItems(withTitles: [L("Open editor"), L("Show in Finder"), L("Copy to clipboard"), L("Save + copy to clipboard")])
-        recordingOnStopPopup.target = self
-        recordingOnStopPopup.action = #selector(recordingOnStopChanged(_:))
-        stack.addArrangedSubview(labeledRow(L("When done:"), controls: [recordingOnStopPopup]))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
-
-        let editableCheckbox = NSButton(checkboxWithTitle: L("Editable pointer, clicks and keystrokes"),
-                                        target: self, action: #selector(editablePointerChanged(_:)))
-        editableCheckbox.state = AppDelegate.recordsEditablePointer ? .on : .off
-        stack.addArrangedSubview(indented(editableCheckbox))
-        let editableNote = NSTextField(wrappingLabelWithString: L("When recordings open in the editor, the pointer is recorded separately so you can smooth, resize, restyle or hide it, and add zooms that follow it."))
-        editableNote.font = NSFont.systemFont(ofSize: 10)
-        editableNote.textColor = .secondaryLabelColor
-        editableNote.preferredMaxLayoutWidth = 420
-        stack.addArrangedSubview(indented(editableNote))
-        stack.setCustomSpacing(10, after: stack.arrangedSubviews.last!)
-
-        let hideHUDCheckbox = NSButton(checkboxWithTitle: L("Hide recording controls"), target: self, action: #selector(hideRecordingHUDChanged(_:)))
-        hideHUDCheckbox.state = UserDefaults.standard.bool(forKey: "hideRecordingHUD") ? .on : .off
-        stack.addArrangedSubview(indented(hideHUDCheckbox))
-
-        let hideHUDNote = NSTextField(labelWithString: L("Stop recording from the menu bar icon instead."))
-        hideHUDNote.font = NSFont.systemFont(ofSize: 10)
-        hideHUDNote.textColor = .secondaryLabelColor
-        stack.addArrangedSubview(indented(hideHUDNote))
-        stack.setCustomSpacing(20, after: stack.arrangedSubviews.last!)
-
-        // ── Webcam ───────────────────────────────────────────
-        stack.addArrangedSubview(sectionHeader(L("Webcam")))
-        stack.setCustomSpacing(10, after: stack.arrangedSubviews.last!)
-
-        webcamPositionPopup = NSPopUpButton()
-        webcamPositionPopup.addItems(withTitles: [L("Bottom Right"), L("Bottom Left"), L("Top Right"), L("Top Left")])
-        webcamPositionPopup.target = self
-        webcamPositionPopup.action = #selector(webcamPositionChanged(_:))
-        stack.addArrangedSubview(labeledRow(L("Position:"), controls: [webcamPositionPopup]))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
-
-        webcamSizeSlider = NSSlider(
-            value: Double(WebcamSize.savedPoints),
-            minValue: Double(WebcamSize.minPoints),
-            maxValue: Double(WebcamSize.maxPoints),
-            target: self, action: #selector(webcamSizeChanged(_:)))
-        webcamSizeSlider.isContinuous = true
-        webcamSizeSlider.translatesAutoresizingMaskIntoConstraints = false
-        webcamSizeSlider.widthAnchor.constraint(equalToConstant: 220).isActive = true
-        webcamSizeLabel = NSTextField(labelWithString: "")
-        webcamSizeLabel.font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-        webcamSizeLabel.alignment = .right
-        webcamSizeLabel.translatesAutoresizingMaskIntoConstraints = false
-        webcamSizeLabel.widthAnchor.constraint(equalToConstant: 52).isActive = true
-        updateWebcamSizeLabel()
-        stack.addArrangedSubview(labeledRow(
-            L("Size:"), controls: [webcamSizeSlider, webcamSizeLabel]))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
-
-        webcamShapePopup = NSPopUpButton()
-        webcamShapePopup.addItems(withTitles: [L("Circle"), L("Rounded Rectangle")])
-        webcamShapePopup.target = self
-        webcamShapePopup.action = #selector(webcamShapeChanged(_:))
-        stack.addArrangedSubview(labeledRow(L("Shape:"), controls: [webcamShapePopup]))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
-
-        webcamSnapCheckbox = NSButton(checkboxWithTitle: L("Snap webcam to corners when moved"),
-                                      target: self, action: #selector(webcamSnapChanged(_:)))
-        stack.addArrangedSubview(webcamSnapCheckbox)
-        stack.setCustomSpacing(20, after: stack.arrangedSubviews.last!)
-
-        // ── Scroll Capture ────────────────────────────────────
-        stack.addArrangedSubview(sectionHeader(L("Scroll Capture")))
-        stack.setCustomSpacing(10, after: stack.arrangedSubviews.last!)
-
-        scrollAutoScrollCheckbox = NSButton(checkboxWithTitle: L("Auto-scroll (sends synthetic scroll events)"),
-                                            target: self, action: #selector(scrollAutoScrollChanged(_:)))
-        stack.addArrangedSubview(scrollAutoScrollCheckbox)
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
-
-        scrollSpeedPopup = NSPopUpButton()
-        scrollSpeedPopup.addItems(withTitles: [L("Slow"), L("Medium"), L("Fast"), L("Very fast")])
-        scrollSpeedPopup.target = self
-        scrollSpeedPopup.action = #selector(scrollSpeedChanged(_:))
-        stack.addArrangedSubview(labeledRow(L("Scroll speed:"), controls: [scrollSpeedPopup]))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
-
-        scrollMaxHeightField = NSTextField()
-        scrollMaxHeightField.isEditable = false
-        scrollMaxHeightField.isSelectable = false
-        scrollMaxHeightField.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
-        scrollMaxHeightField.translatesAutoresizingMaskIntoConstraints = false
-        scrollMaxHeightField.widthAnchor.constraint(equalToConstant: 60).isActive = true
-
-        scrollMaxHeightStepper = NSStepper()
-        scrollMaxHeightStepper.minValue = 0
-        scrollMaxHeightStepper.maxValue = 100000
-        scrollMaxHeightStepper.increment = 5000
-        scrollMaxHeightStepper.valueWraps = false
-        scrollMaxHeightStepper.target = self
-        scrollMaxHeightStepper.action = #selector(scrollMaxHeightChanged(_:))
-
-        let maxHeightNote = NSTextField(labelWithString: L("px (0 = unlimited)"))
-        maxHeightNote.font = .systemFont(ofSize: 11)
-        maxHeightNote.textColor = .secondaryLabelColor
-        stack.addArrangedSubview(labeledRow(L("Max height:"), controls: [scrollMaxHeightField, scrollMaxHeightStepper, maxHeightNote]))
-        stack.setCustomSpacing(8, after: stack.arrangedSubviews.last!)
-
-        scrollFrozenDetectionCheckbox = NSButton(checkboxWithTitle: L("Detect fixed/sticky headers"),
-                                                 target: self, action: #selector(scrollFrozenDetectionChanged(_:)))
-        stack.addArrangedSubview(scrollFrozenDetectionCheckbox)
-        stack.setCustomSpacing(20, after: stack.arrangedSubviews.last!)
-
-        // Spacer to absorb remaining height, keeping content pinned to top
-        let spacer = NSView()
-        spacer.translatesAutoresizingMaskIntoConstraints = false
-        spacer.setContentHuggingPriority(.fittingSizeCompression, for: .vertical)
-        stack.addArrangedSubview(spacer)
-
-        let clipView = scroll.contentView
-        scroll.documentView = stack
-
-        NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: clipView.topAnchor),
-            stack.leadingAnchor.constraint(equalTo: clipView.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: clipView.trailingAnchor),
-            stack.heightAnchor.constraint(greaterThanOrEqualTo: clipView.heightAnchor),
-        ])
-
-        return scroll
-    }
-
     #if !OFFLINE
     // MARK: - Uploads Tab
 
@@ -2195,7 +1973,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         stack.setCustomSpacing(20, after: versionLabel)
 
         // Description
-        let desc = NSTextField(wrappingLabelWithString: L("A free, open-source screenshot & screen recording tool for macOS.\nFully native, built with Swift and AppKit."))
+        let desc = NSTextField(wrappingLabelWithString: L("macshotX — a light, native screenshot tool for macOS.\nCapture, annotate, copy, save. Nothing else."))
         desc.font = NSFont.systemFont(ofSize: 13)
         desc.textColor = .labelColor
         desc.alignment = .center
@@ -2203,7 +1981,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         stack.setCustomSpacing(20, after: desc)
 
         #if OFFLINE
-        let offlineNote = NSTextField(wrappingLabelWithString: L("Offline build: upload and cloud storage integrations are removed. Update checks may still connect to MacShot's update server. Screenshots and recordings stay local unless you share or save them yourself."))
+        let offlineNote = NSTextField(wrappingLabelWithString: L("Offline build: upload and cloud storage integrations are removed. Update checks may still connect to macshotX's update server. Screenshots and recordings stay local unless you share or save them yourself."))
         offlineNote.font = NSFont.systemFont(ofSize: 12)
         offlineNote.textColor = .secondaryLabelColor
         offlineNote.alignment = .center
@@ -2239,7 +2017,7 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
                 var lines: [String] = []
                 let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
                 let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
-                lines.append("macshot \(version) (\(build))")
+                lines.append("macshotX \(version) (\(build))")
                 lines.append("macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
                 lines.append("")
                 lines.append("=== NSScreen Info ===")
@@ -2701,13 +2479,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         disableSelectionShadowCheckbox.state = UserDefaults.standard.bool(forKey: "disableSelectionOutsideShadow") ? .on : .off
         filenameTemplateField.stringValue = UserDefaults.standard.string(forKey: FilenameFormatter.userDefaultsKey) ?? FilenameFormatter.defaultTemplate
         updateFilenamePreview()
-        recordingFilenameTemplateField.stringValue = UserDefaults.standard.string(forKey: FilenameFormatter.recordingUserDefaultsKey) ?? FilenameFormatter.defaultRecordingTemplate
-        updateRecordingFilenamePreview()
-
-        let autoUpdate = UserDefaults.standard.object(forKey: "SUEnableAutomaticChecks") as? Bool ?? true
-        autoUpdateCheckbox.state = autoUpdate ? .on : .off
-
-        betaUpdateCheckbox.state = UserDefaults.standard.bool(forKey: "betaUpdatesEnabled") ? .on : .off
 
         accentColorWell.color = ToolbarLayout.accentColor
         iconColorWell.color = ToolbarLayout.iconColor
@@ -2749,38 +2520,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         #if !OFFLINE
         imgbbKeyField.stringValue = UserDefaults.standard.string(forKey: "imgbbAPIKey") ?? ""
         #endif
-
-        // Recording
-        let recFPS = UserDefaults.standard.integer(forKey: "recordingFPS")
-        let mp4Options = [15, 24, 30, 60, 120]
-        let fpsIdx = mp4Options.firstIndex(of: recFPS) ?? 2
-        recordingFPSPopup.selectItem(at: fpsIdx)
-
-        let onStop = UserDefaults.standard.string(forKey: "recordingOnStop") ?? "editor"
-        switch onStop {
-        case "finder": recordingOnStopPopup.selectItem(at: 1)
-        case "clipboard": recordingOnStopPopup.selectItem(at: 2)
-        case "save": recordingOnStopPopup.selectItem(at: 3)
-        default: recordingOnStopPopup.selectItem(at: 0)
-        }
-
-        recSavePathField.stringValue = SaveDirectoryAccess.recordingDisplayPath
-
-        // Webcam
-        let webcamPos = UserDefaults.standard.string(forKey: "webcamPosition") ?? "bottomRight"
-        switch webcamPos {
-        case "bottomRight": webcamPositionPopup.selectItem(at: 0)
-        case "bottomLeft": webcamPositionPopup.selectItem(at: 1)
-        case "topRight": webcamPositionPopup.selectItem(at: 2)
-        case "topLeft": webcamPositionPopup.selectItem(at: 3)
-        default: webcamPositionPopup.selectItem(at: 0)
-        }
-
-        webcamSizeSlider.doubleValue = Double(WebcamSize.savedPoints)
-        updateWebcamSizeLabel()
-
-        webcamShapePopup.selectItem(at: (UserDefaults.standard.string(forKey: "webcamShape") ?? "circle") == "roundedRect" ? 1 : 0)
-        webcamSnapCheckbox.state = WebcamPlacement.snapsToCorners ? .on : .off
 
         // Scroll Capture
         let autoScroll = UserDefaults.standard.object(forKey: "scrollAutoScrollEnabled") as? Bool ?? false
@@ -2961,65 +2700,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         let unlimited = UserDefaults.standard.bool(forKey: "historyUnlimited")
         historySizeField.alphaValue = unlimited ? 0.35 : 1.0
         historySizeStepper.isEnabled = !unlimited
-    }
-    @objc private func recordingFPSChanged(_ sender: NSPopUpButton) {
-        let fpsOptions = [15, 24, 30, 60, 120]
-        let fps = fpsOptions[min(sender.indexOfSelectedItem, fpsOptions.count - 1)]
-        UserDefaults.standard.set(fps, forKey: "recordingFPS")
-    }
-    @objc private func editablePointerChanged(_ sender: NSButton) {
-        UserDefaults.standard.set(sender.state == .on, forKey: AppDelegate.editablePointerDefaultsKey)
-    }
-
-    @objc private func recordingOnStopChanged(_ sender: NSPopUpButton) {
-        let values = ["editor", "finder", "clipboard", "save"]
-        UserDefaults.standard.set(values[sender.indexOfSelectedItem], forKey: "recordingOnStop")
-    }
-    @objc private func hideRecordingHUDChanged(_ sender: NSButton) {
-        UserDefaults.standard.set(sender.state == .on, forKey: "hideRecordingHUD")
-    }
-
-    @objc private func webcamPositionChanged(_ sender: NSPopUpButton) {
-        let values = ["bottomRight", "bottomLeft", "topRight", "topLeft"]
-        if let position = WebcamPosition(rawValue: values[sender.indexOfSelectedItem]) {
-            WebcamPlacement.saveCorner(position)
-        }
-    }
-
-    @objc private func webcamSnapChanged(_ sender: NSButton) {
-        UserDefaults.standard.set(sender.state == .on, forKey: WebcamPlacement.snapKey)
-    }
-
-    @objc private func webcamSizeChanged(_ sender: NSSlider) {
-        WebcamSize.save(points: CGFloat(sender.doubleValue))
-        sender.doubleValue = Double(WebcamSize.savedPoints)
-        updateWebcamSizeLabel()
-    }
-
-    private func updateWebcamSizeLabel() {
-        webcamSizeLabel?.stringValue = "\(Int(WebcamSize.savedPoints)) px"
-    }
-
-    @objc private func webcamShapeChanged(_ sender: NSPopUpButton) {
-        let values = ["circle", "roundedRect"]
-        UserDefaults.standard.set(values[sender.indexOfSelectedItem], forKey: "webcamShape")
-    }
-
-    @objc private func browseRecSavePath(_ sender: NSButton) {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.allowsMultipleSelection = false
-        panel.directoryURL = SaveDirectoryAccess.recordingDirectoryHint()
-        panel.begin { [weak self] response in
-            guard response == .OK, let url = panel.url else { return }
-            SaveDirectoryAccess.saveRecordingDirectory(url: url)
-            self?.recSavePathField.stringValue = url.path
-        }
-    }
-    @objc private func clearRecSavePath(_ sender: NSButton) {
-        SaveDirectoryAccess.clearRecordingDirectory()
-        recSavePathField.stringValue = SaveDirectoryAccess.recordingDisplayPath
     }
     // MARK: - Scroll Capture actions
     @objc private func scrollAutoScrollChanged(_ sender: NSButton) {
@@ -3219,35 +2899,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         preview.stringValue = "\(L("Preview:")) \(base).\(ImageEncoder.fileExtension)"
     }
 
-    @objc private func recordingFilenameTemplateCommitted(_ sender: NSTextField) {
-        let trimmed = sender.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        let value = trimmed.isEmpty ? FilenameFormatter.defaultRecordingTemplate : sender.stringValue
-        if trimmed.isEmpty {
-            sender.stringValue = FilenameFormatter.defaultRecordingTemplate
-        }
-        UserDefaults.standard.set(value, forKey: FilenameFormatter.recordingUserDefaultsKey)
-        updateRecordingFilenamePreview()
-    }
-
-    @objc private func recordingFilenameTemplateReset(_ sender: NSButton) {
-        recordingFilenameTemplateField.stringValue = FilenameFormatter.defaultRecordingTemplate
-        UserDefaults.standard.set(FilenameFormatter.defaultRecordingTemplate, forKey: FilenameFormatter.recordingUserDefaultsKey)
-        updateRecordingFilenamePreview()
-    }
-
-    fileprivate func updateRecordingFilenamePreview() {
-        guard let field = recordingFilenameTemplateField, let preview = recordingFilenameTemplatePreview else { return }
-        let raw = field.stringValue
-        let template = raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? FilenameFormatter.defaultRecordingTemplate : raw
-        let sampleDate = sampleFilenameDate()
-        let sampleIndex = template.contains("{index}") ? 1 : nil
-        let base = FilenameFormatter.formatRelativePath(
-            template: template, appName: "Safari", index: sampleIndex, date: sampleDate,
-            fallback: FilenameFormatter.defaultRecordingTemplate
-        ).joined(separator: "/")
-        preview.stringValue = "\(L("Preview:")) \(base).mp4"
-    }
-
     private func sampleFilenameDate() -> Date {
         var comps = DateComponents()
         comps.year = 2026; comps.month = 4; comps.day = 17
@@ -3280,27 +2931,24 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         if let existing = urlSchemeInfoPopover, existing.isShown { return }
 
         let commands: [(String, String)] = [
-            ("macshot://capture",             L("Start area capture")),
-            ("macshot://capture-fullscreen",  L("Capture the full screen")),
-            ("macshot://capture-last",        L("Re-capture the last selected area")),
-            ("macshot://quick-capture",       L("Quick capture (uses your Enter action)")),
-            ("macshot://ocr",                 L("Capture area and read text/QR codes")),
-            ("macshot://ocr-translate?target=zh-CN", L("Capture, translate, and overlay the text on the image")),
-            ("macshot://record",              L("Start area recording")),
-            ("macshot://record-fullscreen",   L("Start full-screen recording")),
-            ("macshot://stop-recording",      L("Stop the current recording")),
-            ("macshot://scroll-capture",      L("Start scroll capture")),
-            ("macshot://history",             L("Open the recent captures overlay")),
-            ("macshot://settings",            L("Open this settings window")),
-            ("macshot://open?file=/path.png", L("Open an image file in the editor")),
-            ("macshot://edit?id=<id>",        L("Open a history entry in the editor (keeps annotations editable)")),
+            ("macshotx://capture",             L("Start area capture")),
+            ("macshotx://capture-fullscreen",  L("Capture the full screen")),
+            ("macshotx://capture-last",        L("Re-capture the last selected area")),
+            ("macshotx://quick-capture",       L("Quick capture (uses your Enter action)")),
+            ("macshotx://ocr",                 L("Capture area and read text/QR codes")),
+            ("macshotx://ocr-translate?target=zh-CN", L("Capture, translate, and overlay the text on the image")),
+            ("macshotx://scroll-capture",      L("Start scroll capture")),
+            ("macshotx://history",             L("Open the recent captures overlay")),
+            ("macshotx://settings",            L("Open this settings window")),
+            ("macshotx://open?file=/path.png", L("Open an image file in the editor")),
+            ("macshotx://edit?id=<id>",        L("Open a history entry in the editor (keeps annotations editable)")),
         ]
 
         let title = NSTextField(labelWithString: L("Supported URL Scheme Commands"))
         title.font = NSFont.systemFont(ofSize: 13, weight: .semibold)
         title.translatesAutoresizingMaskIntoConstraints = false
 
-        let subtitle = NSTextField(wrappingLabelWithString: L("Trigger macshot from Raycast, Alfred, Shortcuts, or any tool that opens URLs."))
+        let subtitle = NSTextField(wrappingLabelWithString: L("Trigger macshotX from Raycast, Alfred, Shortcuts, or any tool that opens URLs."))
         subtitle.font = NSFont.systemFont(ofSize: 11)
         subtitle.textColor = .secondaryLabelColor
         subtitle.preferredMaxLayoutWidth = 440
@@ -3408,24 +3056,6 @@ class SettingsWindowController: NSWindowController, NSToolbarDelegate, NSWindowD
         menuBarIconPresetPopup.isEnabled = custom
     }
 
-    @objc private func autoUpdateChanged(_ sender: NSButton) {
-        UserDefaults.standard.set(sender.state == .on, forKey: "SUEnableAutomaticChecks")
-    }
-
-    @objc private func betaUpdateChanged(_ sender: NSButton) {
-        UserDefaults.standard.set(sender.state == .on, forKey: "betaUpdatesEnabled")
-    }
-
-    @objc private func translationProviderChanged(_ sender: NSPopUpButton) {
-        TranslationService.provider = sender.indexOfSelectedItem == 0 ? .apple : .google
-    }
-
-    @objc private func openTranslationSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.Localization.Settings.extension?Translation") {
-            NSWorkspace.shared.open(url)
-        }
-    }
-
     func showWindow() {
         loadSettings()
         window?.center()
@@ -3463,9 +3093,6 @@ extension SettingsWindowController: NSTextFieldDelegate {
             // the default template at commit time (see controlTextDidEndEditing).
             UserDefaults.standard.set(field.stringValue, forKey: FilenameFormatter.userDefaultsKey)
             updateFilenamePreview()
-        } else if field === recordingFilenameTemplateField {
-            UserDefaults.standard.set(field.stringValue, forKey: FilenameFormatter.recordingUserDefaultsKey)
-            updateRecordingFilenamePreview()
         } else if field === menuBarIconSymbolField {
             applyMenuBarIconSymbol(field.stringValue)
         }
@@ -3480,10 +3107,6 @@ extension SettingsWindowController: NSTextFieldDelegate {
             field.stringValue = FilenameFormatter.defaultTemplate
             UserDefaults.standard.set(FilenameFormatter.defaultTemplate, forKey: FilenameFormatter.userDefaultsKey)
             updateFilenamePreview()
-        } else if field === recordingFilenameTemplateField, trimmed.isEmpty {
-            field.stringValue = FilenameFormatter.defaultRecordingTemplate
-            UserDefaults.standard.set(FilenameFormatter.defaultRecordingTemplate, forKey: FilenameFormatter.recordingUserDefaultsKey)
-            updateRecordingFilenamePreview()
         }
     }
 }

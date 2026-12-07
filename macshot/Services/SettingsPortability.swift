@@ -221,9 +221,9 @@ enum SettingsPortability {
         var errorDescription: String? {
             switch self {
             case .notJSON, .wrongFileType:
-                return L("This file is not a valid macshot settings file.")
+                return L("This file is not a valid macshotX settings file.")
             case .newerSchema:
-                return L("This settings file was made by a newer version of macshot. Please update macshot first.")
+                return L("This settings file was made by a newer version of macshotX. Please update macshotX first.")
             case .missingSettings:
                 return L("This settings file contains no settings.")
             }

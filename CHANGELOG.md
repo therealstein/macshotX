@@ -1,5 +1,25 @@
 # Changelog
 
+## [macshotX 1.0] - 2026-12-07
+
+Unofficial light fork of macshot v4.4.0 (GPL-3.0), modified on 2026-12-07.
+
+### Removed
+- Screen recording, video editor, GIF export, webcam overlay, microphone and audio capture
+- Uploads and cloud integrations (S3, Google Drive, ImgBB) and share-to-cloud flows
+- Google Translate (online); Apple on-device translation is kept
+- Sparkle auto-updater, appcasts and the Swift-WebP dependency
+- Pin windows and 38 localizations (English and German kept)
+
+### Changed
+- Rebranded as macshotX (`com.dolowork.macshotx`)
+- Entitlements reduced to app sandbox, user-selected files and app-scope bookmarks
+- No camera, microphone or network entitlement
+
+### Kept
+- Screenshots, annotation, clipboard copy (PNG + TIFF data only), save
+- OCR and Apple on-device translation
+- Scroll capture, Vision-based redaction, history/thumbnails, beautify
 ## [4.4.0] - 2026-11-01
 
 ### Before you update

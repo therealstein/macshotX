@@ -1,58 +1,57 @@
-# macshot
+# macshotX
 
-> [!IMPORTANT]
-> **Updating to 4.4.0 from 4.3.x or earlier?** macshot's developer signature changed in 4.4.0, so macOS may require you to grant permissions again. If Screen Recording looks enabled but capture fails, remove macshot with the minus button (−) in System Settings, then add it back from Applications with the plus button (+). Re-enable Accessibility or Input Monitoring if prompted. Your settings, history and recordings are preserved. If you already restored permissions on a 4.4.0 beta (beta.3 or later), you don't need to do this again.
+> **Unofficial light fork of [macshot](https://github.com/sw33tLie/macshot)** by sw33tLie, based on v4.4.0 and licensed under GPL-3.0. Not affiliated with or endorsed by the upstream author.
+>
+> macshotX removes the video/recording stack, GIF/webcam/microphone support, uploads and cloud integrations, Google Translate and the Sparkle updater. It builds with a minimal entitlement set (sandbox + file access only) and keeps the on-device screenshot workflow: capture, annotate, copy/save, OCR, Apple translation, scroll capture, redaction, history and beautify.
+>
+> The upstream README is kept below for reference; features that mention recording, uploads or cloud storage are not part of this fork.
 
 <p align="center">
   <img src="assets/logo.svg" alt="macshot logo" width="200"/>
 </p>
 
 <p align="center">
-  <b>The most feature-rich open-source screenshot tool on macOS.</b><br>
+  <b>A light, native screenshot tool for macOS.</b><br>
   <br>
-  19+ annotation tools, screen recording with a full video editor, OCR + translation,<br>
-  auto-redact PII, scroll capture, beautify — all native, all free.
+  Capture, annotate, OCR, on-device translation, scroll capture, redaction,<br>
+  history, beautify — no network, no recording, no telemetry.
 </p>
 
 <p align="center">
-  <a href="https://github.com/sw33tLie/macshot/releases/latest">Download</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/sw33tLie/macshot/blob/main/SECURITY.md">Security</a>
+  <a href="https://github.com/sw33tLie/macshot">Upstream project</a> · <a href="LICENSE">License (GPL-3.0)</a>
 </p>
 
 <p align="center">
   <img src="assets/preview.png" alt="macshot demo" width="700"/>
 </p>
 
-<p align="center">
-  <img src="assets/preview-editor.png" alt="macshot video editor — timeline with cut, speed, freeze, zoom and censor effects" width="700"/>
-</p>
-
 ---
 
-### Why macshot?
+### Why macshotX?
 
 - **Capture & annotate in one flow** — select a region, draw arrows/text/shapes/blur, copy to clipboard. One hotkey, zero friction.
-- **Screen recording with built-in editor** — record any area or full screen as MP4/GIF with system audio + microphone. Audio merge dialog with per-track volume control. Trim and export without leaving the app.
 - **Scroll capture** — select a region and scroll. macshot stitches it into one seamless tall (or wide) image automatically.
-- **Upload anywhere** — one-click upload to Google Drive, imgbb, or any S3-compatible service (Cloudflare R2, AWS S3, MinIO, etc.). Link copied to clipboard instantly.
-- **Lightweight & native** — lives in your menu bar. Built with Swift and AppKit, not a web browser in disguise.
-- **40 languages** — English, 中文, 日本語, 한국어, Deutsch, Français, Español, Italiano, Português, العربية, हिन्दी, and 29 more. Auto-detects your system language.
+- **Lightweight & native** — lives in your menu bar. Built with Swift and AppKit. No network entitlement.
+- **English + German UI** — other upstream translations were removed to keep the app small.
 
 ---
 
-## Install
+## Build from source
 
-**Homebrew:**
+Requires Xcode. The `OFFLINE` compile condition is already set in the project.
+
 ```bash
-brew install --cask macshot
+xcodebuild -project macshot.xcodeproj -scheme macshot \
+  -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
 ```
 
-**Manual:** Download the latest `.dmg` from [Releases](https://github.com/sw33tLie/macshot/releases), open it, drag to `/Applications`.
+The app is produced at `build/Build/Products/Release/macshotX.app`. Sign it with your own identity and the entitlements in `macshot/macshot.entitlements`. No prebuilt binaries are published. Screen Recording is the only permission macshotX needs.
 
 ---
 
 ## Quick Start
 
-1. Launch macshot — it appears in your menu bar
+1. Launch macshotX — it appears in your menu bar
 2. Press `Cmd+Shift+X` to capture
 3. Drag to select, annotate with the toolbar, press `Cmd+C` to copy
 4. Press `Esc` to cancel

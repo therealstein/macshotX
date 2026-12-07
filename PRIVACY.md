@@ -1,3 +1,5 @@
+> **macshotX note:** this fork has no network features. Uploads, cloud storage, Google Translate and update checks are removed; everything runs on-device. The upstream policy below is kept for attribution.
+
 # Privacy Policy
 
 **Last updated:** March 22, 2026

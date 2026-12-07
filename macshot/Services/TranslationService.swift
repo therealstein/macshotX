@@ -6,7 +6,6 @@ import SwiftUI
 
 enum TranslationProvider: String {
     case apple = "apple"
-    case google = "google"
 }
 
 enum TranslationService {
@@ -15,9 +14,7 @@ enum TranslationService {
 
     static var provider: TranslationProvider {
         get {
-            if let raw = UserDefaults.standard.string(forKey: "translationProvider"),
-               let p = TranslationProvider(rawValue: raw) { return p }
-            return .google  // Google by default — Apple requires language pack downloads
+            return .apple
         }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: "translationProvider") }
     }
@@ -151,98 +148,12 @@ enum TranslationService {
             return
         }
 
-        if #available(macOS 15.0, *), provider == .apple {
+        if #available(macOS 15.0, *) {
             translateBatchApple(texts: texts, targetLang: targetLang, completion: completion)
         } else {
-            translateBatchGoogle(texts: texts, targetLang: targetLang, completion: completion)
+            completion(.failure(TranslationError.appleTranslation(
+                "Translation requires macOS 15 or newer.")))
         }
-    }
-
-    // MARK: - Google Translate (unofficial endpoint)
-
-    private static func translateBatchGoogle(
-        texts: [String],
-        targetLang: String,
-        completion: @escaping (Result<[String], Error>) -> Void
-    ) {
-        var results = Array(repeating: "", count: texts.count)
-        let group = DispatchGroup()
-        var firstError: Error?
-        let lock = NSLock()
-
-        for (i, text) in texts.enumerated() {
-            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else {
-                results[i] = text
-                continue
-            }
-            group.enter()
-            translateOneGoogle(text: trimmed, targetLang: targetLang) { result in
-                lock.lock()
-                switch result {
-                case .success(let translated):
-                    results[i] = translated
-                case .failure(let error):
-                    if firstError == nil { firstError = error }
-                    results[i] = ""
-                }
-                lock.unlock()
-                group.leave()
-            }
-        }
-
-        group.notify(queue: .main) {
-            if let error = firstError {
-                completion(.failure(error))
-            } else {
-                completion(.success(results))
-            }
-        }
-    }
-
-    private static func translateOneGoogle(
-        text: String,
-        targetLang: String,
-        completion: @escaping (Result<String, Error>) -> Void
-    ) {
-        var components = URLComponents(string: "https://translate.googleapis.com/translate_a/single")!
-        components.queryItems = [
-            URLQueryItem(name: "client", value: "gtx"),
-            URLQueryItem(name: "sl",     value: "auto"),
-            URLQueryItem(name: "tl",     value: targetLang),
-            URLQueryItem(name: "dt",     value: "t"),
-            URLQueryItem(name: "q",      value: text),
-        ]
-        guard let url = components.url else {
-            completion(.failure(TranslationError.badURL))
-            return
-        }
-
-        var request = URLRequest(url: url)
-        request.setValue("Mozilla/5.0", forHTTPHeaderField: "User-Agent")
-        request.timeoutInterval = 10
-
-        URLSession.shared.dataTask(with: request) { data, response, error in
-            if let error = error {
-                completion(.failure(error))
-                return
-            }
-            guard let data = data else {
-                completion(.failure(TranslationError.noData))
-                return
-            }
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [Any],
-                  let outer = json.first as? [[Any]] else {
-                completion(.failure(TranslationError.parseError))
-                return
-            }
-            let translated = outer.compactMap { $0.first as? String }.joined()
-            guard !translated.isEmpty else {
-                completion(.failure(TranslationError.emptyResult))
-                return
-            }
-            completion(.success(translated))
-        }.resume()
     }
 
     // MARK: - Apple Translation (macOS 15.0+ via SwiftUI bridge)
@@ -374,7 +285,7 @@ final class TranslationBridge: ObservableObject {
                     guard self.translationID == activeID else { return }
                     self.cleanup()
                     let desc = error.localizedDescription
-                    let msg = "Apple Translation failed: \(desc). You can switch to Google Translate in Settings."
+                    let msg = "Apple Translation failed: \(desc)."
                     completion?(.failure(TranslationError.appleTranslation(msg)))
                 }
             }
@@ -406,14 +317,9 @@ private struct TranslationBridgeView: View {
 }
 
 enum TranslationError: LocalizedError {
-    case badURL, noData, parseError, emptyResult
     case appleTranslation(String)
     var errorDescription: String? {
         switch self {
-        case .badURL:      return "Invalid translation URL"
-        case .noData:      return "No response from translation service"
-        case .parseError:  return "Could not parse translation response"
-        case .emptyResult: return "Translation returned empty result"
         case .appleTranslation(let msg): return msg
         }
     }

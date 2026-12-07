@@ -82,7 +82,7 @@ enum CaptureMenuItemID: String, CaseIterable {
 
 import os.log
 
-private let timingLog = OSLog(subsystem: "com.dolowork.macshotx", category: "capture-timing")
+private let timingLog = OSLog(subsystem: "eu.art-drop.macshotx", category: "capture-timing")
 
 // MARK: - Signal-safe diagnostic logging
 
@@ -239,12 +239,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         // Prevent multiple instances — if already running, activate the existing one and quit
-        let bundleID = Bundle.main.bundleIdentifier ?? "com.dolowork.macshotx"
+        let bundleID = Bundle.main.bundleIdentifier ?? "eu.art-drop.macshotx"
         let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
         if running.count > 1 {
             // Tell the existing instance to show its icon and open Settings
             DistributedNotificationCenter.default().postNotificationName(
-                .init("com.dolowork.macshotx.showAndOpenPrefs"),
+                .init("eu.art-drop.macshotx.showAndOpenPrefs"),
                 object: nil, userInfo: nil, deliverImmediately: true
             )
             NSApp.terminate(nil)
@@ -310,7 +310,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Listen for duplicate-launch notification to restore icon
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(handleShowAndOpenPrefs),
-            name: .init("com.dolowork.macshotx.showAndOpenPrefs"), object: nil
+            name: .init("eu.art-drop.macshotx.showAndOpenPrefs"), object: nil
         )
 
         // Dismiss overlays when the user switches spaces

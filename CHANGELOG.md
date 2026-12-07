@@ -2,7 +2,7 @@
 
 ## [macshotX 1.0] - 2026-12-07
 
-Unofficial light fork of macshot v4.4.0 (GPL-3.0), maintained by therealstein, modified on 2026-12-07.
+Unofficial light fork of macshot v4.4.0 (GPL-3.0), maintained by ARTDROP, modified on 2026-12-07.
 
 ### Removed
 - Screen recording, video editor, GIF export, webcam overlay, microphone and audio capture
@@ -12,7 +12,7 @@ Unofficial light fork of macshot v4.4.0 (GPL-3.0), maintained by therealstein, m
 - Pin windows and 38 localizations (English and German kept)
 
 ### Changed
-- Rebranded as macshotX (`com.dolowork.macshotx`) with a red/black logo, menu bar icon, README assets and default toolbar accent
+- Rebranded as macshotX (`eu.art-drop.macshotx`) with a red/black logo, menu bar icon, README assets and default toolbar accent
 - Liquid-glass red X aperture app icon and matching README banner
 - Neutral template menu bar icon (X aperture) that adapts to light/dark menu bars
 - Entitlements reduced to app sandbox, user-selected files and app-scope bookmarks

@@ -379,7 +379,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = macshot/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "macshotX by therealstein. Based on macshot by sw33tLie (GPL-3.0).";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "macshotX by ARTDROP (art-drop.eu). Based on macshot by sw33tLie (GPL-3.0).";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -391,7 +391,7 @@
 					"-weak_framework",
 					ScreenCaptureKit,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.dolowork.macshotx;
+				PRODUCT_BUNDLE_IDENTIFIER = eu.art-drop.macshotx;
 				PRODUCT_NAME = macshotX;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -418,7 +418,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = macshot/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "macshotX by therealstein. Based on macshot by sw33tLie (GPL-3.0).";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "macshotX by ARTDROP (art-drop.eu). Based on macshot by sw33tLie (GPL-3.0).";
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -430,7 +430,7 @@
 					"-weak_framework",
 					ScreenCaptureKit,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.dolowork.macshotx;
+				PRODUCT_BUNDLE_IDENTIFIER = eu.art-drop.macshotx;
 				PRODUCT_NAME = macshotX;
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;

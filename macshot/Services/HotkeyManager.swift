@@ -2,7 +2,7 @@ import Cocoa
 import Carbon
 import os.log
 
-private let hotkeyLog = OSLog(subsystem: "com.dolowork.macshotx", category: "hotkey-timing")
+private let hotkeyLog = OSLog(subsystem: "eu.art-drop.macshotx", category: "hotkey-timing")
 
 class HotkeyManager {
 

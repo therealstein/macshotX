@@ -10,13 +10,13 @@
 
 # macshotX
 
-**Unofficial light fork of [macshot](https://github.com/sw33tLie/macshot)**, maintained by [therealstein](https://github.com/therealstein), based on v4.4.0 and licensed under GPL-3.0. Original macshot by sw33tLie. Not affiliated with or endorsed by the upstream author.
+**Unofficial light fork of [macshot](https://github.com/sw33tLie/macshot)**, maintained by [ARTDROP](https://art-drop.eu), based on v4.4.0 and licensed under GPL-3.0. Original macshot by sw33tLie. Not affiliated with or endorsed by the upstream author.
 
 macshotX keeps the part that matters — the best screenshots — and removes everything else. No video recording, no GIF/webcam/microphone, no uploads or cloud, no Google Translate, no auto-updater. Everything runs on-device.
 
 ## Status
 
-Personal light fork maintained by [therealstein](https://github.com/therealstein). Upstream changes are not merged automatically; security and compatibility fixes are cherry-picked manually. No prebuilt binaries are published.
+Personal light fork maintained by [ARTDROP](https://art-drop.eu). Upstream changes are not merged automatically; security and compatibility fixes are cherry-picked manually. No prebuilt binaries are published.
 
 <p align="center">
   <img src="assets/preview.png" alt="macshotX annotation overlay" width="100%">
@@ -59,4 +59,4 @@ The app is produced at `build/Build/Products/Release/macshotX.app`. Sign it with
 
 ## License
 
-GPL-3.0. The original work is © sw33tLie and contributors; macshotX changes are © therealstein and released under the same license. See [LICENSE](LICENSE).
+GPL-3.0. The original work is © sw33tLie and contributors; macshotX changes are © ARTDROP and released under the same license. See [LICENSE](LICENSE).

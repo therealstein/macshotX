@@ -3,14 +3,14 @@
   <defs>
     <!-- Background gradient (unchanged) -->
     <linearGradient id="gradient_0" gradientUnits="userSpaceOnUse" x1="512.54791" y1="883.62695" x2="512.15851" y2="141.37401">
-      <stop offset="0" stop-color="#211BEF"/>
-      <stop offset="1" stop-color="#3D7CFB"/>
+      <stop offset="0" stop-color="#000000"/>
+      <stop offset="1" stop-color="#141414"/>
     </linearGradient>
 
     <!-- Inner circle gradient (unchanged) -->
     <linearGradient id="gradient_1" gradientUnits="userSpaceOnUse" x1="524.76434" y1="708.45282" x2="500.54501" y2="316.05893">
-      <stop offset="0" stop-color="#2730F2"/>
-      <stop offset="1" stop-color="#376DF9"/>
+      <stop offset="0" stop-color="#7F0010"/>
+      <stop offset="1" stop-color="#FF3B30"/>
     </linearGradient>
 
     <!-- Liquid glass shimmer: soft white glow for shutter blades -->
@@ -44,8 +44,8 @@
 
     <!-- Slightly less transparent for brackets (they need to stay readable) -->
     <linearGradient id="bracket_sheen" gradientUnits="userSpaceOnUse" x1="512" y1="228" x2="512" y2="798">
-      <stop offset="0" stop-color="white" stop-opacity="0.92"/>
-      <stop offset="1" stop-color="white" stop-opacity="0.72"/>
+      <stop offset="0" stop-color="#FF3B30" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#D90429" stop-opacity="0.85"/>
     </linearGradient>
   </defs>
 

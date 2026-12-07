@@ -1,215 +1,58 @@
+<p align="center">
+  <img src="assets/banner.png" alt="macshotX — screenshots. nothing else." width="100%">
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-E11D2E?style=flat-square" alt="GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/macOS-12.3%2B-0B0B0B?style=flat-square" alt="macOS 12.3+">
+  <img src="https://img.shields.io/badge/network-none-E11D2E?style=flat-square" alt="No network access">
+</p>
+
 # macshotX
 
-> **Unofficial light fork of [macshot](https://github.com/sw33tLie/macshot)** by sw33tLie, based on v4.4.0 and licensed under GPL-3.0. Not affiliated with or endorsed by the upstream author.
->
-> macshotX removes the video/recording stack, GIF/webcam/microphone support, uploads and cloud integrations, Google Translate and the Sparkle updater. It builds with a minimal entitlement set (sandbox + file access only) and keeps the on-device screenshot workflow: capture, annotate, copy/save, OCR, Apple translation, scroll capture, redaction, history and beautify.
->
-> The upstream README is kept below for reference; features that mention recording, uploads or cloud storage are not part of this fork.
+**Unofficial light fork of [macshot](https://github.com/sw33tLie/macshot)**, based on v4.4.0 and licensed under GPL-3.0. Not affiliated with or endorsed by the upstream author.
+
+macshotX keeps the part that matters — the best screenshots — and removes everything else. No video recording, no GIF/webcam/microphone, no uploads or cloud, no Google Translate, no auto-updater. Everything runs on-device.
 
 <p align="center">
-  <img src="assets/logo.svg" alt="macshot logo" width="200"/>
+  <img src="assets/preview.png" alt="macshotX annotation overlay" width="100%">
 </p>
 
-<p align="center">
-  <b>A light, native screenshot tool for macOS.</b><br>
-  <br>
-  Capture, annotate, OCR, on-device translation, scroll capture, redaction,<br>
-  history, beautify — no network, no recording, no telemetry.
-</p>
+## Features
 
-<p align="center">
-  <a href="https://github.com/sw33tLie/macshot">Upstream project</a> · <a href="LICENSE">License (GPL-3.0)</a>
-</p>
+- **Capture** — region, window and full-screen capture, multi-monitor, capture delay, quick capture
+- **Annotate** — arrows, shapes, text, pencil, marker, highlight, pixelate/blur, numbering, stamps, measure, loupe
+- **Copy and save** — the clipboard receives PNG + TIFF image data only (no file URL), so it pastes as an image everywhere; save to a folder or ask each time
+- **On-device extras** — OCR, Apple translation, scroll capture, Vision-based redaction, history and thumbnails, beautify
+- **Native and light** — menu bar app, Swift/AppKit, English and German UI, no network entitlement
 
-<p align="center">
-  <img src="assets/preview.png" alt="macshot demo" width="700"/>
-</p>
+## Permissions
 
----
-
-### Why macshotX?
-
-- **Capture & annotate in one flow** — select a region, draw arrows/text/shapes/blur, copy to clipboard. One hotkey, zero friction.
-- **Scroll capture** — select a region and scroll. macshot stitches it into one seamless tall (or wide) image automatically.
-- **Lightweight & native** — lives in your menu bar. Built with Swift and AppKit. No network entitlement.
-- **English + German UI** — other upstream translations were removed to keep the app small.
-
----
+macshotX asks for **Screen Recording only**. Its entitlements are limited to the app sandbox, user-selected files and app-scope bookmarks. There is no camera, microphone or network entitlement.
 
 ## Build from source
 
-Requires Xcode. The `OFFLINE` compile condition is already set in the project.
+Requires Xcode. The `OFFLINE` compile condition is set in the project.
 
 ```bash
 xcodebuild -project macshot.xcodeproj -scheme macshot \
   -configuration Release -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
 ```
 
-The app is produced at `build/Build/Products/Release/macshotX.app`. Sign it with your own identity and the entitlements in `macshot/macshot.entitlements`. No prebuilt binaries are published. Screen Recording is the only permission macshotX needs.
+The app is produced at `build/Build/Products/Release/macshotX.app`. Sign it with your own identity and `macshot/macshot.entitlements`. No prebuilt binaries are published.
 
----
+## Differences from upstream
 
-## Quick Start
+| Removed | Kept |
+| --- | --- |
+| Screen recording, video editor, GIF export | Screenshots and annotation |
+| Webcam, microphone, audio capture | OCR and Apple on-device translation |
+| Uploads: S3, Google Drive, ImgBB | Scroll capture and redaction |
+| Google Translate (online) | History, thumbnails, beautify |
+| Sparkle updater, Swift-WebP | English and German UI |
 
-1. Launch macshotX — it appears in your menu bar
-2. Press `Cmd+Shift+X` to capture
-3. Drag to select, annotate with the toolbar, press `Cmd+C` to copy
-4. Press `Esc` to cancel
-
----
-
-<details>
-<summary><b>All Features</b></summary>
-
-### Capture
-- **Instant capture** — global hotkey freezes your screen, select any region
-- **Window snap** — hover over a window and click to capture it exactly; `Tab` toggles snap, `F` for full screen
-- **Resolution & aspect presets** — set an exact pixel size or lock an aspect ratio (1:1, 4:3, 16:9, 9:16, …) before or after selecting; editable width/height fields
-- **Boundary snap** — selection edges snap to strong color edges (UI lines, window borders) while dragging or resizing; hold `Option` to bypass
-- **Scroll capture** — auto-detects vertical or horizontal scrolling, stitches with Apple Vision, live preview panel beside the capture region
-- **Capture delay** — 3/5/10/30 second countdown before capture, set via menu bar. Escape to cancel.
-- **Multi-monitor** — captures all screens simultaneously; drag a selection across screens for a stitched image
-- **Quick save** — `Cmd+Shift+S` to select and save/copy instantly without annotation. Enter key also saves/copies based on preference.
-- **Quick OCR** — `Cmd+Shift+T` to select and extract text instantly
-
-### Annotation Tools
-- **Arrow** — 5 styles: single, thick/banner, double, open, tail; flip direction toggle; right-click to add anchor points for complex curves
-- **Shapes** — rectangle and ellipse with 3 fill modes (stroke, stroke+fill, fill), corner radius slider
-- **Text** — rich formatting (bold/italic/underline/strikethrough), resizable text box, left/center/right alignment, background fill & outline colors, click to re-edit
-- **Pencil & Marker** — freeform drawing with optional smoothing; smart marker mode snaps to text lines via OCR
-- **Numbered markers** — auto-incrementing (1/I/A/a formats), with optional pointer cone
-- **Stamp / Emoji** — 21 quick emojis, 100+ in categorized picker, or load any image
-- **Censor (Pixelate / Blur / Solid / Erase)** — unified redaction tool with 4 modes: pixelate, Gaussian blur, solid color fill, or smart erase that samples surrounding colors for invisible content removal. Auto-redact PII (emails, phones, credit cards, SSNs, API keys), auto-detect faces and people, or draw in "Text Only" mode to censor just the text in a region
-- **Measure** — pixel ruler with px/pt toggle; hold `1` or `2` for auto-measure
-- **Loupe** — 2x magnifier
-- **Highlight (spotlight)** — drag a region to keep it bright while dimming the rest; adjustable dim strength and solid/dashed border
-- **Color sampler** — eyedropper to pick any color; right-click to copy hex; auto-saves to custom palette slots
-- **Space to reposition** — hold Space while drawing to move the shape without changing its size
-- **Rotation** — rotate shapes via handle, Shift for 90° snaps
-- **Click-to-select** — click any annotation to select it, then edit properties (stroke, style, fill), drag to move, resize via handles, rotate, or delete — all without switching tools
-
-### Screen Recording
-- **MP4 (H.264)** up to 120fps or **GIF** (5/10/15fps)
-- **System audio capture** — toggle on/off, excludes macshot's own sounds
-- **Microphone recording** — record voice narration alongside screen capture (permission requested on first use)
-- **Mouse click highlights** — visual ripple on clicks during recording
-- **Selection border** — visible capture region outline during recording
-- **Menu bar stop button** — stop recording from the menu bar icon (appears even if icon is hidden)
-- **Quick settings popover** — change format, FPS, and post-recording action on the fly without opening Preferences
-- **Video editor** — trim timeline, mute/strip audio, play/pause, save (with Save As), upload, reveal in Finder
-
-### Output & Upload
-- **Formats** — PNG, JPEG, HEIC, WebP, AVIF with quality slider
-- **Google Drive** — sign in once, uploads to a private folder (defaults to "macshot", configurable in Settings)
-- **imgbb** — anonymous image hosting with shareable links
-- **S3-compatible** — upload to Cloudflare R2, AWS S3, MinIO, DigitalOcean Spaces, Backblaze B2, etc.
-- **Retina downscale** — optional 1x export for smaller files
-- **sRGB color profile** — optional embedding for cross-display consistency
-
-### Editor Window
-- Standalone resizable window with full annotation tools, beautify preview
-- **Add Capture** — capture additional screen regions and compose them into a single image, drag to reposition
-- **Paste image** — `Cmd+V` drops a clipboard image into the canvas as a draggable layer
-- Crop (with rule-of-thirds grid), flip H/V, zoom 0.1x–8x
-- Top bar with pixel dimensions, zoom dropdown (presets, fit canvas, zoom in/out)
-
-### Beautify
-- macOS window frame with traffic lights, shadow, and gradient background
-- 30 gradient styles including 7 mesh gradients (macOS 15+), adjustable padding/corner radius/shadow
-
-### Image Effects (Adjust)
-- Non-destructive CIFilter adjustments: Brightness, Contrast, Saturation, Sharpness
-- 8 presets: Noir, Mono, Sepia, Chrome, Fade, Instant, Vivid
-- Works independently or combined with Beautify
-- Live preview in the overlay
-
-### Other
-- **OCR & QR** — extract text with Apple Vision (auto-detects all languages on macOS 13+), auto-copy to clipboard, translate to 30+ languages, Google AI Search; also reads QR codes with open/copy/scan actions
-- **Invert colors** — one-click color inversion, apply twice to revert
-- **Background removal** — Apple Vision foreground mask (macOS 14+)
-- **Pin to screen** — floating always-on-top window
-- **Floating thumbnail** — auto-dismiss preview with Copy/Save/Pin/Edit/Upload
-- **Screenshot history with editable annotations** — menu bar submenu + drop-down history panel (`Cmd+Shift+H`). Re-open any capture in the editor with live annotations preserved — edit, then press Done to save back. Drag-and-drop, Quick Look, and right-click actions
-- **QR & barcode detection** — inline Open/Copy actions
-- **Snap alignment guides** — annotations snap to midlines and edges
-- **Liquid Glass theme** (macOS 26 Tahoe) — render toolbars, popovers, and HUDs as Apple's translucent Liquid Glass material
-- **Custom menu bar icon** — use the default, a built-in preset, or any SF Symbol
-- **Auto-updates** via Sparkle
-
-</details>
-
-<details>
-<summary><b>Keyboard Shortcuts</b></summary>
-
-**Global hotkeys** (configurable in Preferences)
-
-| Shortcut | Action |
-|---|---|
-| `Cmd+Shift+X` | Capture Area |
-| `Cmd+Shift+F` | Capture Full Screen |
-| `Cmd+Shift+S` | Quick Capture (instant save) |
-| `Cmd+Shift+T` | Capture OCR (instant text extraction) |
-| `Cmd+Shift+R` | Record Area |
-| `Cmd+Shift+H` | Show History Panel |
-
-**General** (during capture)
-
-| Shortcut | Action |
-|---|---|
-| `Enter` | Confirm (save or copy based on preference) |
-| `Cmd+C` | Copy to clipboard |
-| `Cmd+S` | Save to file |
-| `Cmd+Z` / `Cmd+Shift+Z` | Undo / Redo |
-| `Cmd+0` | Reset zoom to 1x |
-| `Esc` | Cancel / close popover |
-| `Delete` | Remove selected annotation |
-| `Tab` | Toggle window snap mode |
-| `F` | Capture full screen (snap mode) |
-| `Shift` (while drawing) | Constrain to straight lines / perfect shapes |
-| `Space` (while drawing) | Reposition shape without changing size |
-| `Right-click` on line/arrow | Add anchor point for multi-point curves |
-
-**Tool shortcuts** (active after selecting a region — customizable in Preferences > Shortcuts)
-
-| Key | Tool |
-|---|---|
-| `A` | Arrow |
-| `L` | Line |
-| `P` | Pencil |
-| `M` | Marker |
-| `R` | Rectangle |
-| `O` | Ellipse |
-| `T` | Text |
-| `N` | Number |
-| `B` | Censor (Pixelate/Blur) |
-| `H` | Highlight (spotlight) |
-| `I` | Color Sampler |
-| `G` | Stamp / Emoji |
-| `S` | Select & Edit |
-| `E` | Open in Editor |
-
-</details>
-
----
-
-## Permissions
-
-macshot requires **Screen Recording** permission. macOS will prompt you on first capture.
-
----
-
-## Donations
-
-Thanks for thinking about it, but macshot doesn't take donations. I make this in my free time and I'm happy to keep it that way, so there's no "buy me a coffee" or sponsorship link.
-
-If you'd like to help out, starring the repo, reporting bugs, or contributing is more than enough. Thank you! 🙏
-
----
-
-## Requirements
-
-macOS 12.3 (Monterey) or later.
+38 upstream localizations and the pin-window feature were removed as well. UI, icon and README use a red/black theme.
 
 ## License
 
-[GPLv3](LICENSE)
+GPL-3.0. The original work is © sw33tLie and contributors. macshotX modifications are released under the same license. See [LICENSE](LICENSE).

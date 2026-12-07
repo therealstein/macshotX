@@ -709,7 +709,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             button.image = symbol
             button.title = ""
         } else if let img = NSImage(named: "StatusBarIcon") {
-            img.isTemplate = true
+            img.isTemplate = false
             img.size = NSSize(width: 22, height: 22)
             button.image = img
             button.title = ""

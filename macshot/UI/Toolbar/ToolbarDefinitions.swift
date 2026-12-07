@@ -238,10 +238,10 @@ enum ToolbarActionPreferences {
 
 class ToolbarLayout {
 
-    // Default theme colors (Flameshot purple style)
-    static let defaultAccentColor = NSColor(calibratedRed: 0.55, green: 0.30, blue: 0.85, alpha: 1.0)
+    // Default theme colors (macshotX red/black)
+    static let defaultAccentColor = NSColor(calibratedRed: 0.882, green: 0.114, blue: 0.180, alpha: 1.0)
     static let defaultIconColor = NSColor.white
-    static let defaultBgColor = NSColor(white: 0.12, alpha: 1.0)
+    static let defaultBgColor = NSColor(white: 0.043, alpha: 1.0)
 
     // User-customizable colors — read from UserDefaults with defaults matching the original look
     static var accentColor: NSColor {

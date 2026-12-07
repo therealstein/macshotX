@@ -12,7 +12,7 @@ Unofficial light fork of macshot v4.4.0 (GPL-3.0), modified on 2026-12-07.
 - Pin windows and 38 localizations (English and German kept)
 
 ### Changed
-- Rebranded as macshotX (`com.dolowork.macshotx`)
+- Rebranded as macshotX (`com.dolowork.macshotx`) with a red/black logo, app icon, menu bar icon, README assets and default toolbar accent
 - Entitlements reduced to app sandbox, user-selected files and app-scope bookmarks
 - No camera, microphone or network entitlement
 

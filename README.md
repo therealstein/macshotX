@@ -14,6 +14,10 @@
 
 macshotX keeps the part that matters — the best screenshots — and removes everything else. No video recording, no GIF/webcam/microphone, no uploads or cloud, no Google Translate, no auto-updater. Everything runs on-device.
 
+## Status
+
+Personal light fork maintained by [therealstein](https://github.com/therealstein). Upstream changes are not merged automatically; security and compatibility fixes are cherry-picked manually. No prebuilt binaries are published.
+
 <p align="center">
   <img src="assets/preview.png" alt="macshotX annotation overlay" width="100%">
 </p>

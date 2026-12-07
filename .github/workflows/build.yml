@@ -1,0 +1,19 @@
+name: Build
+
+on:
+  push:
+    branches: [light]
+  pull_request:
+    branches: [light]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -project macshot.xcodeproj -scheme macshot \
+            -configuration Release -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build

@@ -1247,6 +1247,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         delayCountdownWindow = nil
         removeDelayEscMonitors()
 
+        pendingOCRMode = false
         pendingTranslateOverlayMode = false
         pendingTranslateOverlayLang = nil
         pendingQuickCaptureMode = false
@@ -1296,7 +1297,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         overlayControllers.append(contentsOf: controllers)
 
-
+        pendingOCRMode = false
         pendingTranslateOverlayMode = false
         pendingTranslateOverlayLang = nil
         pendingQuickCaptureMode = false
